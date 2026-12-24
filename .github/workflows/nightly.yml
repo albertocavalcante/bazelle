@@ -120,7 +120,7 @@ jobs:
 
       - name: Setup Bazelisk
         if: runner.os != 'Windows'
-        uses: bazel-contrib/setup-bazel@77a1d3d18379c7cb0a7e3b9fcaaa4d94f1029763 # 0.18.0
+        uses: bazel-contrib/setup-bazel@083175551ceeceebc757ebee2127fde78840ca77 # 0.18.0
         with:
           bazelisk-cache: true
           external-cache: true
@@ -231,10 +231,12 @@ jobs:
       - name: Update version
         working-directory: editors/code
         run: |
-          SHORT_SHA="${{ needs.check-changes.outputs.short_sha }}"
+          SHORT_SHA="${NEEDS_CHECK_CHANGES_OUTPUTS_SHORT_SHA}"
           DATE=$(date +%Y%m%d)
           jq ".version = \"0.1.0-nightly.${DATE}.${SHORT_SHA}\"" package.json > tmp.json
           mv tmp.json package.json
+        env:
+          NEEDS_CHECK_CHANGES_OUTPUTS_SHORT_SHA: ${{ needs.check-changes.outputs.short_sha }}
 
       - name: Package
         working-directory: editors/code
@@ -283,11 +285,13 @@ jobs:
           ls -la release/
 
       - name: Generate notes
+        env:
+          SHORT_SHA: ${{ needs.check-changes.outputs.short_sha }}
         run: |
           cat > notes.md << 'EOF'
           ## Nightly Build
 
-          **Commit:** `${{ needs.check-changes.outputs.short_sha }}`
+          **Commit:** `@@SHORT_SHA@@`
           **Date:** $(date +%Y-%m-%d)
 
           Automated nightly build from `main`. May be unstable.
@@ -320,6 +324,7 @@ jobs:
           ### Checksums
           ```
           EOF
+          sed -i "s/@@SHORT_SHA@@/${SHORT_SHA}/" notes.md
           cat release/*.sha256 >> notes.md
           echo '```' >> notes.md
 
