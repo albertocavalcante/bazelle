@@ -116,6 +116,7 @@ jobs:
     needs: detect-changes
     if: needs.detect-changes.outputs.kotlin == 'true'
     runs-on: ubuntu-latest
+    environment: eukia
     steps:
       - name: Generate Eukia App Token
         id: eukia
@@ -152,6 +153,7 @@ jobs:
     needs: detect-changes
     if: needs.detect-changes.outputs.python == 'true'
     runs-on: ubuntu-latest
+    environment: eukia
     steps:
       - name: Generate Eukia App Token
         id: eukia
@@ -188,6 +190,7 @@ jobs:
     needs: detect-changes
     if: needs.detect-changes.outputs.groovy == 'true'
     runs-on: ubuntu-latest
+    environment: eukia
     steps:
       - name: Generate Eukia App Token
         id: eukia
